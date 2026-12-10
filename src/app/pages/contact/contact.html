@@ -1,0 +1,126 @@
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="text-center max-w-2xl mx-auto mb-12">
+    <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Get In Touch</span>
+    <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-slate-900">Contact {{ business.shortName }}</h1>
+    <p class="mt-3 text-slate-600">Have a question about cyber services or poultry orders? Reach out or visit us.</p>
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <!-- Left: Business Details & Map Placeholder -->
+    <div class="space-y-6">
+      <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4 shadow-xs">
+        <div class="flex items-start gap-3">
+          <svg lucidePhone class="w-5 h-5 text-blue-600 mt-0.5"></svg>
+          <div>
+            <p class="text-xs font-semibold uppercase text-slate-500">Telephone</p>
+            <p class="font-semibold text-slate-900">{{ business.phoneDisplay }}</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <svg lucideMail class="w-5 h-5 text-blue-600 mt-0.5"></svg>
+          <div>
+            <p class="text-xs font-semibold uppercase text-slate-500">Email</p>
+            <p class="font-semibold text-slate-900">{{ business.email }}</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <svg lucideMapPin class="w-5 h-5 text-green-600 mt-0.5"></svg>
+          <div>
+            <p class="text-xs font-semibold uppercase text-slate-500">Physical Location</p>
+            <p class="font-semibold text-slate-900">{{ business.location }}</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <svg lucideClock class="w-5 h-5 text-slate-700 mt-0.5"></svg>
+          <div>
+            <p class="text-xs font-semibold uppercase text-slate-500">Operating Hours</p>
+            <p class="text-sm text-slate-700">{{ business.operatingHours.weekdays }}</p>
+            <p class="text-sm text-slate-700">{{ business.operatingHours.saturday }}</p>
+            <p class="text-sm text-slate-700">{{ business.operatingHours.sunday }}</p>
+          </div>
+        </div>
+
+        <a
+          [href]="whatsappUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700 transition"
+        >
+          <svg lucideMessageCircle class="w-4 h-4"></svg> Chat on WhatsApp
+        </a>
+      </div>
+
+      <!-- Google Maps Placeholder -->
+      <div class="rounded-2xl bg-slate-200 border border-slate-300 h-56 flex flex-col items-center justify-center text-center p-6">
+        <svg lucideMapPin class="w-8 h-8 text-slate-600 mb-2"></svg>
+        <p class="font-semibold text-slate-800">Google Maps Location Placeholder</p>
+        <p class="text-xs text-slate-600 mt-1">{{ business.location }}</p>
+        <a
+          [href]="business.googleMapsEmbedUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="mt-3 text-xs font-semibold text-blue-700 hover:underline"
+        >
+          Open in Google Maps &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Right: Reactive Contact Form -->
+    <div class="rounded-2xl bg-white border border-slate-200 p-8 shadow-xs">
+      <h2 class="text-xl font-bold text-slate-900 mb-4">Send Us a Message</h2>
+
+      @if (submitted()) {
+        <div class="rounded-xl bg-green-50 border border-green-200 p-4 mb-6 flex items-start gap-3 text-green-800">
+          <svg lucideCheckCircle class="w-5 h-5 shrink-0 mt-0.5"></svg>
+          <div class="text-sm">
+            <p class="font-bold">Message sent!</p>
+            <p>Thank you for contacting {{ business.shortName }}. We will reply shortly.</p>
+          </div>
+        </div>
+      }
+
+      <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+          <input formControlName="name" type="text" placeholder="e.g. Jane Doe" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none" />
+          @if (contactForm.controls.name.touched && contactForm.controls.name.invalid) {
+            <p class="text-xs text-red-600 mt-1">Please enter your full name.</p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>
+          <input formControlName="phone" type="tel" placeholder="e.g. 0712 345 678" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none" />
+          @if (contactForm.controls.phone.touched && contactForm.controls.phone.invalid) {
+            <p class="text-xs text-red-600 mt-1">Please enter a valid phone number.</p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Topic / Division</label>
+          <select formControlName="division" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none">
+            <option value="General Inquiry">General Inquiry</option>
+            <option value="Cyber Services">Cyber Café Services</option>
+            <option value="Poultry Shop">Poultry Products &amp; Orders</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Message</label>
+          <textarea formControlName="message" rows="4" placeholder="How can we help you?" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-blue-500 focus:outline-none"></textarea>
+          @if (contactForm.controls.message.touched && contactForm.controls.message.invalid) {
+            <p class="text-xs text-red-600 mt-1">Please write at least 10 characters.</p>
+          }
+        </div>
+
+        <button type="submit" class="w-full rounded-xl bg-slate-900 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition">
+          Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

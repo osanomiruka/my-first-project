@@ -1,0 +1,188 @@
+<!-- 1. Hero Section -->
+<section class="bg-white border-b border-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 text-center">
+    <span class="inline-block rounded-full bg-slate-100 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-700 mb-4">
+      {{ business.brandName }}
+    </span>
+    <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
+      {{ business.tagline }}
+    </h1>
+    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+      {{ business.subtitle }}
+    </p>
+
+    <div class="mt-8 flex flex-wrap justify-center gap-4">
+      <a routerLink="/cyber-services" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 transition">
+        <svg lucideMonitor class="w-4 h-4"></svg>
+        Explore Cyber Services
+      </a>
+      <a routerLink="/poultry-shop" class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-green-700 transition">
+        <svg lucideShoppingBag class="w-4 h-4"></svg>
+        Shop Poultry
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Two Division Spotlight Cards -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+  <div class="grid gap-6 md:grid-cols-2">
+    <!-- Cyber Division (Blue) -->
+    <div class="rounded-2xl bg-gradient-to-br from-blue-600 to-blue-800 p-8 text-white shadow-md flex flex-col justify-between">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-1 text-xs font-semibold uppercase">
+          <svg lucideMonitor class="w-4 h-4"></svg> Division 01
+        </span>
+        <h2 class="mt-4 text-2xl font-bold">Cyber Café &amp; Digital Solutions</h2>
+        <p class="mt-2 text-blue-100 text-sm leading-relaxed">
+          Fast internet, document printing, KRA &amp; eCitizen assistance, HELB applications, CV preparation, and online job applications.
+        </p>
+      </div>
+      <a routerLink="/cyber-services" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline">
+        View All Cyber Services <svg lucideArrowRight class="w-4 h-4"></svg>
+      </a>
+    </div>
+
+    <!-- Poultry Division (Green) -->
+    <div class="rounded-2xl bg-gradient-to-br from-green-600 to-emerald-800 p-8 text-white shadow-md flex flex-col justify-between">
+      <div>
+        <span class="inline-flex items-center gap-2 rounded-lg bg-white/15 px-3 py-1 text-xs font-semibold uppercase">
+          <svg lucideShoppingBag class="w-4 h-4"></svg> Division 02
+        </span>
+        <h2 class="mt-4 text-2xl font-bold">Farm-Fresh Poultry Products</h2>
+        <p class="mt-2 text-green-100 text-sm leading-relaxed">
+          Healthy day-old chicks, daily farm-fresh eggs, and hygienically prepared poultry products delivered straight to your doorstep.
+        </p>
+      </div>
+      <a routerLink="/poultry-shop" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white hover:underline">
+        Browse Poultry Shop <svg lucideArrowRight class="w-4 h-4"></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Popular Cyber Services -->
+<section class="bg-white border-y border-slate-200 py-14">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Digital Services</span>
+        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Popular Cyber Services</h2>
+      </div>
+      <a routerLink="/cyber-services" class="text-sm font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
+        See all 12 categories <svg lucideArrowRight class="w-4 h-4"></svg>
+      </a>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      @for (service of popularCyberServices; track service.name) {
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-6 hover:border-blue-300 hover:shadow-sm transition flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-slate-900">{{ service.name }}</h3>
+            <p class="mt-2 text-sm text-slate-600">{{ service.description }}</p>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-200 flex items-center justify-between">
+            <span class="text-xs font-semibold text-blue-700">{{ service.price }}</span>
+            <a routerLink="/cyber-services" class="text-xs font-semibold text-blue-600 hover:underline">Request &rarr;</a>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- 4. Featured Poultry Products -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-green-600">Poultry Shop</span>
+      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Featured Poultry Products</h2>
+    </div>
+    <a routerLink="/poultry-shop" class="text-sm font-semibold text-green-600 hover:underline inline-flex items-center gap-1">
+      Visit full shop <svg lucideArrowRight class="w-4 h-4"></svg>
+    </a>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-3">
+    @for (product of featuredPoultryProducts; track product.name) {
+      <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col">
+        <img [src]="product.image" [alt]="product.name" class="h-48 w-full object-cover" />
+        <div class="p-6 flex-1 flex flex-col justify-between">
+          <div>
+            <span class="inline-block rounded-full bg-green-100 text-green-800 px-2.5 py-0.5 text-xs font-semibold">
+              {{ product.badge }}
+            </span>
+            <h3 class="mt-2 font-bold text-lg text-slate-900">{{ product.name }}</h3>
+            <p class="mt-1 text-sm text-slate-600">{{ product.description }}</p>
+          </div>
+          <div class="mt-5 flex items-center justify-between">
+            <span class="text-lg font-extrabold text-green-700">KSh {{ product.price }}</span>
+            <a routerLink="/poultry-shop" class="rounded-lg bg-green-600 px-4 py-2 text-xs font-semibold text-white hover:bg-green-700 transition">
+              Order Now
+            </a>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- 5. Why Choose Us -->
+<section class="bg-slate-900 text-white py-14">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h2 class="text-2xl sm:text-3xl font-bold text-center mb-10">Why Choose {{ business.shortName }}?</h2>
+    <div class="grid gap-6 md:grid-cols-3">
+      <div class="rounded-2xl bg-slate-800 p-6">
+        <svg lucideClock class="w-7 h-7 text-blue-400 mb-3"></svg>
+        <h3 class="font-bold text-lg">Fast Turnaround</h3>
+        <p class="mt-2 text-sm text-slate-300">Quick, accurate digital services and same-day poultry order processing.</p>
+      </div>
+      <div class="rounded-2xl bg-slate-800 p-6">
+        <svg lucideShieldCheck class="w-7 h-7 text-green-400 mb-3"></svg>
+        <h3 class="font-bold text-lg">Trusted Quality</h3>
+        <p class="mt-2 text-sm text-slate-300">Healthy, vaccinated poultry stock and confidential handling of all your documents.</p>
+      </div>
+      <div class="rounded-2xl bg-slate-800 p-6">
+        <svg lucideTruck class="w-7 h-7 text-blue-400 mb-3"></svg>
+        <h3 class="font-bold text-lg">Convenient Delivery &amp; Payment</h3>
+        <p class="mt-2 text-sm text-slate-300">Flexible M-Pesa or Pay on Delivery options with doorstep delivery.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Testimonials -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+  <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 text-center mb-8">What Our Customers Say</h2>
+  <div class="grid gap-6 md:grid-cols-3">
+    @for (item of testimonials; track item.name) {
+      <div class="rounded-2xl bg-white border border-slate-200 p-6 shadow-xs">
+        <div class="flex gap-1 text-amber-400 mb-3">
+          <svg lucideStar class="w-4 h-4 fill-current"></svg>
+          <svg lucideStar class="w-4 h-4 fill-current"></svg>
+          <svg lucideStar class="w-4 h-4 fill-current"></svg>
+          <svg lucideStar class="w-4 h-4 fill-current"></svg>
+          <svg lucideStar class="w-4 h-4 fill-current"></svg>
+        </div>
+        <p class="text-sm text-slate-600 italic">"{{ item.quote }}"</p>
+        <div class="mt-4 pt-3 border-t border-slate-100">
+          <p class="font-bold text-sm text-slate-900">{{ item.name }}</p>
+          <p class="text-xs text-slate-500">{{ item.division }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- 7. Contact Strip -->
+<section class="bg-blue-50 border-t border-blue-100 py-10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h3 class="text-xl font-bold text-slate-900">Need help with a document or poultry order?</h3>
+      <p class="text-sm text-slate-600 mt-1">Call us on {{ business.phoneDisplay }} or visit us at {{ business.location }}.</p>
+    </div>
+    <a routerLink="/contact" class="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition">
+      <svg lucidePhone class="w-4 h-4"></svg> Contact Us
+    </a>
+  </div>
+</section>

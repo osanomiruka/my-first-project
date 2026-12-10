@@ -1,0 +1,166 @@
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <h1 class="text-3xl font-extrabold text-slate-900 mb-8">Checkout</h1>
+
+  @if (confirmedOrder(); as order) {
+    <!-- Order Confirmation Card -->
+    <div class="rounded-2xl bg-white border border-green-200 p-8 shadow-sm space-y-5">
+      <div class="flex items-start gap-3">
+        <svg lucideCheckCircle class="w-8 h-8 text-green-600 shrink-0"></svg>
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Order Placed Successfully!</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Order Reference:
+            <span class="font-mono font-bold text-green-700 bg-green-50 px-2.5 py-0.5 rounded border border-green-200">
+              {{ order.orderRef }}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-3 bg-slate-50 rounded-xl p-4 text-sm">
+        <div>
+          <p class="text-xs text-slate-500 uppercase font-semibold">Total Amount</p>
+          <p class="font-bold text-slate-900">KSh {{ order.totalAmount }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 uppercase font-semibold">Payment Status</p>
+          <span class="inline-block rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-xs font-bold">
+            {{ order.paymentStatus }}
+          </span>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500 uppercase font-semibold">Order Status</p>
+          <span class="inline-block rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-xs font-bold">
+            {{ order.orderStatus }}
+          </span>
+        </div>
+      </div>
+
+      @if (paymentNote()) {
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-4 flex items-start gap-2 text-xs text-amber-900">
+          <svg lucideShieldAlert class="w-4 h-4 shrink-0 mt-0.5"></svg>
+          <span>{{ paymentNote() }}</span>
+        </div>
+      }
+
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a
+          [href]="getWhatsappOrderUrl(order)"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700 transition"
+        >
+          <svg lucideMessageCircle class="w-4 h-4"></svg> Confirm on WhatsApp
+        </a>
+        <a routerLink="/poultry-shop" class="inline-flex items-center rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+          Back to Poultry Shop
+        </a>
+      </div>
+    </div>
+  } @else if (cart().length === 0) {
+    <div class="rounded-2xl bg-white border border-slate-200 p-10 text-center">
+      <svg lucideShoppingBag class="w-10 h-10 text-slate-400 mx-auto mb-3"></svg>
+      <p class="text-slate-600 font-medium">Your cart is empty.</p>
+      <a routerLink="/poultry-shop" class="mt-4 inline-block rounded-xl bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700">
+        Browse Poultry Products
+      </a>
+    </div>
+  } @else {
+    <div class="grid gap-8 lg:grid-cols-3">
+      <!-- Checkout Form -->
+      <form [formGroup]="checkoutForm" (ngSubmit)="submitOrder()" class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 sm:p-8 space-y-5 shadow-xs">
+        <h2 class="text-lg font-bold text-slate-900">Delivery &amp; Payment Details</h2>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
+            <input formControlName="customerName" type="text" placeholder="e.g. Grace Moraa" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-green-500 focus:outline-none" />
+            @if (checkoutForm.controls.customerName.touched && checkoutForm.controls.customerName.invalid) {
+              <p class="text-xs text-red-600 mt-1">Name is required.</p>
+            }
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">M-Pesa / Phone Number *</label>
+            <input formControlName="phone" type="tel" placeholder="e.g. 0712345678" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-green-500 focus:outline-none" />
+            @if (checkoutForm.controls.phone.touched && checkoutForm.controls.phone.invalid) {
+              <p class="text-xs text-red-600 mt-1">Valid phone number is required.</p>
+            }
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Delivery Location *</label>
+          <input formControlName="deliveryLocation" type="text" placeholder="Estate, street, or nearest landmark" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-green-500 focus:outline-none" />
+          @if (checkoutForm.controls.deliveryLocation.touched && checkoutForm.controls.deliveryLocation.invalid) {
+            <p class="text-xs text-red-600 mt-1">Delivery location is required.</p>
+          }
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Delivery Instructions (Optional)</label>
+          <textarea formControlName="deliveryInstructions" rows="2" placeholder="Gate code, preferred delivery time, etc." class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-green-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="pt-2">
+          <label class="flex items-center gap-2 text-sm font-bold text-slate-900 mb-3">
+            <svg lucideCreditCard class="w-4 h-4 text-green-600"></svg> Payment Option
+          </label>
+          <div class="grid gap-3 sm:grid-cols-3">
+            @if (paymentConfig().mpesaEnabled) {
+              <label class="rounded-xl border border-slate-300 p-3.5 cursor-pointer hover:border-green-500 flex items-start gap-2.5">
+                <input type="radio" formControlName="paymentMethod" value="mpesa" class="mt-1 accent-green-600" />
+                <div class="text-xs">
+                  <p class="font-bold text-slate-900">M-Pesa</p>
+                  <p class="text-slate-500">Daraja STK Push (server-verified)</p>
+                </div>
+              </label>
+            }
+            @if (paymentConfig().cashOnDeliveryEnabled) {
+              <label class="rounded-xl border border-slate-300 p-3.5 cursor-pointer hover:border-green-500 flex items-start gap-2.5">
+                <input type="radio" formControlName="paymentMethod" value="cash_on_delivery" class="mt-1 accent-green-600" />
+                <div class="text-xs">
+                  <p class="font-bold text-slate-900">Cash on Delivery</p>
+                  <p class="text-slate-500">Pay cash when order arrives</p>
+                </div>
+              </label>
+            }
+            @if (paymentConfig().payOnDeliveryEnabled) {
+              <label class="rounded-xl border border-slate-300 p-3.5 cursor-pointer hover:border-green-500 flex items-start gap-2.5">
+                <input type="radio" formControlName="paymentMethod" value="pay_on_delivery" class="mt-1 accent-green-600" />
+                <div class="text-xs">
+                  <p class="font-bold text-slate-900">Pay on Delivery</p>
+                  <p class="text-slate-500">Confirm &amp; pay upon inspection</p>
+                </div>
+              </label>
+            }
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          [disabled]="submitting()"
+          class="w-full rounded-xl bg-green-600 py-3.5 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-50 transition cursor-pointer"
+        >
+          {{ submitting() ? 'Placing Order...' : 'Place Order (KSh ' + cartTotal() + ')' }}
+        </button>
+      </form>
+
+      <!-- Order Summary Sidebar -->
+      <aside class="rounded-2xl bg-white border border-slate-200 p-6 h-fit shadow-xs">
+        <h2 class="font-bold text-lg text-slate-900 border-b border-slate-100 pb-3 mb-4">Order Summary</h2>
+        <div class="space-y-3 text-sm">
+          @for (item of cart(); track item.product.id) {
+            <div class="flex justify-between gap-2">
+              <span class="text-slate-700">{{ item.product.name }} &times; {{ item.quantity }}</span>
+              <span class="font-semibold text-slate-900">KSh {{ item.product.price * item.quantity }}</span>
+            </div>
+          }
+        </div>
+        <div class="mt-4 pt-4 border-t border-slate-200 flex justify-between text-base font-extrabold">
+          <span>Total</span>
+          <span class="text-green-700">KSh {{ cartTotal() }}</span>
+        </div>
+      </aside>
+    </div>
+  }
+</section>

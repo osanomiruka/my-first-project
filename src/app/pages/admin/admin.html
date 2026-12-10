@@ -1,0 +1,263 @@
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+  <!-- Header & Tabs -->
+  <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Management Portal</span>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Administrator Dashboard</h1>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" (click)="activeTab.set('overview')" [class]="activeTab() === 'overview' ? 'rounded-xl bg-slate-900 text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer' : 'rounded-xl bg-white border border-slate-300 text-slate-700 px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer'">
+        <svg lucideLayoutDashboard class="w-4 h-4"></svg> Overview
+      </button>
+      <button type="button" (click)="activeTab.set('poultry')" [class]="activeTab() === 'poultry' ? 'rounded-xl bg-green-600 text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer' : 'rounded-xl bg-white border border-slate-300 text-slate-700 px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer'">
+        <svg lucideShoppingBag class="w-4 h-4"></svg> Poultry Management
+      </button>
+      <button type="button" (click)="activeTab.set('cyber')" [class]="activeTab() === 'cyber' ? 'rounded-xl bg-blue-600 text-white px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer' : 'rounded-xl bg-white border border-slate-300 text-slate-700 px-4 py-2 text-xs font-semibold flex items-center gap-1.5 cursor-pointer'">
+        <svg lucideMonitor class="w-4 h-4"></svg> Cyber Management
+      </button>
+      <button type="button" (click)="logout()" class="rounded-xl border border-red-200 bg-red-50 text-red-700 px-3 py-2 text-xs font-semibold flex items-center gap-1.5 hover:bg-red-100 cursor-pointer">
+        <svg lucideLogOut class="w-4 h-4"></svg> Sign Out
+      </button>
+    </div>
+  </div>
+
+  <!-- Search & Date Filter Bar -->
+  <div class="flex flex-wrap gap-3 bg-white border border-slate-200 rounded-2xl p-4">
+    <div class="flex-1 min-w-[200px] relative">
+      <svg lucideSearch class="w-4 h-4 text-slate-400 absolute left-3 top-3"></svg>
+      <input
+        type="text"
+        [value]="searchQuery()"
+        (input)="searchQuery.set($any($event.target).value)"
+        placeholder="Search by reference, customer name, or phone..."
+        class="w-full rounded-xl border border-slate-300 pl-9 pr-4 py-2 text-sm focus:border-blue-500 focus:outline-none"
+      />
+    </div>
+    <input
+      type="date"
+      [value]="dateFilter()"
+      (change)="dateFilter.set($any($event.target).value)"
+      class="rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none"
+    />
+  </div>
+
+  <!-- TAB 1: BUSINESS OVERVIEW -->
+  @if (activeTab() === 'overview') {
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div class="rounded-2xl bg-white border border-slate-200 p-5">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Poultry Orders</p>
+        <p class="mt-2 text-2xl font-extrabold text-slate-900">{{ orders().length }}</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-200 p-5">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Cyber Requests</p>
+        <p class="mt-2 text-2xl font-extrabold text-blue-600">{{ cyberRequests().length }}</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-200 p-5">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Total Sales</p>
+        <p class="mt-2 text-2xl font-extrabold text-green-700">KSh {{ totalSales() }}</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-200 p-5">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Pending Payments</p>
+        <p class="mt-2 text-2xl font-extrabold text-amber-600">{{ pendingPayments() }}</p>
+      </div>
+      <div class="rounded-2xl bg-white border border-slate-200 p-5">
+        <p class="text-xs font-semibold text-slate-500 uppercase">Delivered</p>
+        <p class="mt-2 text-2xl font-extrabold text-emerald-600">{{ completedDeliveries() }}</p>
+      </div>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class="rounded-2xl bg-white border border-slate-200 p-6">
+        <h2 class="font-bold text-slate-900 mb-4">Recent Poultry Orders</h2>
+        @if (filteredOrders().length === 0) {
+          <p class="text-sm text-slate-500">No poultry orders recorded yet.</p>
+        } @else {
+          <div class="space-y-3">
+            @for (o of filteredOrders(); track o.orderRef) {
+              <div class="rounded-xl bg-slate-50 p-3 flex items-center justify-between text-sm">
+                <div>
+                  <p class="font-bold text-slate-900">{{ o.orderRef }} &bull; {{ o.customerName }}</p>
+                  <p class="text-xs text-slate-500">{{ o.deliveryLocation }} &bull; {{ o.orderStatus }}</p>
+                </div>
+                <span class="font-bold text-green-700">KSh {{ o.totalAmount }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="rounded-2xl bg-white border border-slate-200 p-6">
+        <h2 class="font-bold text-slate-900 mb-4">Recent Cyber Requests</h2>
+        @if (filteredRequests().length === 0) {
+          <p class="text-sm text-slate-500">No cyber service requests recorded yet.</p>
+        } @else {
+          <div class="space-y-3">
+            @for (r of filteredRequests(); track r.referenceNumber) {
+              <div class="rounded-xl bg-slate-50 p-3 flex items-center justify-between text-sm">
+                <div>
+                  <p class="font-bold text-slate-900">{{ r.referenceNumber }} &bull; {{ r.fullName }}</p>
+                  <p class="text-xs text-slate-500">{{ r.serviceRequired }}</p>
+                </div>
+                <span class="rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-xs font-semibold">{{ r.status }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- TAB 2: POULTRY MANAGEMENT -->
+  @if (activeTab() === 'poultry') {
+    <!-- Payment Options Config -->
+    <div class="rounded-2xl bg-white border border-slate-200 p-6">
+      <h2 class="font-bold text-lg text-slate-900 mb-3">Payment Options Configuration</h2>
+      <div class="flex flex-wrap gap-4 text-sm">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" [checked]="paymentConfig().mpesaEnabled" (change)="togglePaymentOption('mpesaEnabled')" class="accent-green-600" />
+          M-Pesa (Daraja)
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" [checked]="paymentConfig().cashOnDeliveryEnabled" (change)="togglePaymentOption('cashOnDeliveryEnabled')" class="accent-green-600" />
+          Cash on Delivery
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" [checked]="paymentConfig().payOnDeliveryEnabled" (change)="togglePaymentOption('payOnDeliveryEnabled')" class="accent-green-600" />
+          Pay on Delivery Confirmation
+        </label>
+      </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+      <h2 class="font-bold text-lg text-slate-900">Customer Poultry Orders</h2>
+      @if (filteredOrders().length === 0) {
+        <p class="text-sm text-slate-500">No matching orders yet.</p>
+      } @else {
+        <div class="space-y-4">
+          @for (o of filteredOrders(); track o.orderRef) {
+            <div class="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+              <div class="space-y-1 text-sm">
+                <p class="font-bold text-slate-900">{{ o.orderRef }} — {{ o.customerName }} ({{ o.phone }})</p>
+                <p class="text-xs text-slate-600">Location: {{ o.deliveryLocation }} &bull; Total: <strong>KSh {{ o.totalAmount }}</strong> &bull; Payment: <strong>{{ o.paymentStatus }}</strong></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select [value]="o.orderStatus" (change)="updateOrderStatus(o.orderRef, $any($event.target).value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium">
+                  @for (s of orderStatuses; track s) {
+                    <option [value]="s">{{ s }}</option>
+                  }
+                </select>
+                <button type="button" (click)="updatePaymentStatus(o.orderRef, 'Paid')" class="rounded-lg bg-green-600 text-white px-3 py-1.5 text-xs font-semibold hover:bg-green-700 cursor-pointer flex items-center gap-1">
+                  <svg lucideCheckCircle class="w-3.5 h-3.5"></svg> Mark Paid
+                </button>
+                <a [href]="getWhatsappCustomerUrl(o.phone, o.orderRef)" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-slate-900 text-white px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1">
+                  <svg lucideMessageCircle class="w-3.5 h-3.5"></svg> WhatsApp
+                </a>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Add Product Form & Product List -->
+    <div class="grid gap-6 lg:grid-cols-3">
+      <form [formGroup]="newProductForm" (ngSubmit)="addProduct()" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3 h-fit">
+        <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><svg lucidePlus class="w-4 h-4 text-green-600"></svg> Add Poultry Product</h3>
+        <input formControlName="name" type="text" placeholder="Product Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <select formControlName="category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
+          <option value="Chicks">Chicks</option>
+          <option value="Fresh Eggs">Fresh Eggs</option>
+          <option value="Other Poultry Products">Other Poultry Products</option>
+        </select>
+        <div class="grid grid-cols-2 gap-2">
+          <input formControlName="price" type="number" placeholder="Price (KSh)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+          <input formControlName="stock" type="number" placeholder="Stock" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        </div>
+        <input formControlName="unit" type="text" placeholder="Unit (e.g. per tray)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <input formControlName="image" type="text" placeholder="Image URL" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <textarea formControlName="description" rows="2" placeholder="Description" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        <button type="submit" class="w-full rounded-xl bg-green-600 py-2.5 text-sm font-semibold text-white hover:bg-green-700 cursor-pointer">Add Product</button>
+      </form>
+
+      <div class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+        <h3 class="font-bold text-slate-900">Manage Inventory</h3>
+        @for (p of products(); track p.id) {
+          <div class="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-sm text-slate-900">{{ p.name }}</p>
+              <p class="text-xs text-slate-500">{{ p.category }}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label>KSh <input type="number" [value]="p.price" (change)="updateProductPrice(p.id, $any($event.target).value)" class="w-20 rounded border border-slate-300 px-2 py-1" /></label>
+              <label>Stock <input type="number" [value]="p.stock" (change)="updateProductStock(p.id, $any($event.target).value)" class="w-16 rounded border border-slate-300 px-2 py-1" /></label>
+              <button type="button" (click)="toggleProductAvailability(p.id)" [class]="p.available ? 'rounded-lg bg-green-100 text-green-800 px-3 py-1 font-semibold cursor-pointer' : 'rounded-lg bg-red-100 text-red-700 px-3 py-1 font-semibold cursor-pointer'">
+                {{ p.available ? 'Available' : 'Unavailable' }}
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- TAB 3: CYBER MANAGEMENT -->
+  @if (activeTab() === 'cyber') {
+    <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+      <h2 class="font-bold text-lg text-slate-900">Customer Cyber Service Requests</h2>
+      @if (filteredRequests().length === 0) {
+        <p class="text-sm text-slate-500">No matching cyber requests yet.</p>
+      } @else {
+        <div class="space-y-3">
+          @for (r of filteredRequests(); track r.referenceNumber) {
+            <div class="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
+              <div class="text-sm space-y-1">
+                <p class="font-bold text-slate-900">{{ r.referenceNumber }} — {{ r.fullName }} ({{ r.phone }})</p>
+                <p class="text-xs text-slate-600">
+                  Service: <strong>{{ r.serviceRequired }}</strong>
+                  @if (r.attachmentName) { &bull; File: <strong>{{ r.attachmentName }}</strong> }
+                </p>
+                @if (r.instructions) { <p class="text-xs text-slate-500 italic">"{{ r.instructions }}"</p> }
+              </div>
+              <div class="flex items-center gap-2">
+                <select [value]="r.status" (change)="updateCyberRequestStatus(r.referenceNumber, $any($event.target).value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium">
+                  @for (s of cyberStatuses; track s) {
+                    <option [value]="s">{{ s }}</option>
+                  }
+                </select>
+                <a [href]="getWhatsappCustomerUrl(r.phone, r.referenceNumber)" target="_blank" rel="noopener noreferrer" class="rounded-lg bg-green-600 text-white px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1">
+                  <svg lucideMessageCircle class="w-3.5 h-3.5"></svg> Contact
+                </a>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      <form [formGroup]="newCyberForm" (ngSubmit)="addCyberService()" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3 h-fit">
+        <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><svg lucidePlus class="w-4 h-4 text-blue-600"></svg> Add Cyber Service</h3>
+        <input formControlName="name" type="text" placeholder="Service Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <input formControlName="priceLabel" type="text" placeholder="Price Label (e.g. From KSh 200)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <input formControlName="categoryTag" type="text" placeholder="Tag (e.g. Government)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
+        <textarea formControlName="description" rows="2" placeholder="Description" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+        <button type="submit" class="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer">Add Service</button>
+      </form>
+
+      <div class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+        <h3 class="font-bold text-slate-900">Edit Cyber Service Prices</h3>
+        @for (s of cyberServices(); track s.id) {
+          <div class="rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 text-sm">
+            <div>
+              <p class="font-bold text-slate-900">{{ s.name }}</p>
+              <p class="text-xs text-slate-500">{{ s.categoryTag }}</p>
+            </div>
+            <input type="text" [value]="s.priceLabel" (change)="updateCyberPrice(s.id, $any($event.target).value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs w-44" />
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

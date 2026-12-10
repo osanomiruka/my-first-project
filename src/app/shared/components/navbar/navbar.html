@@ -1,0 +1,62 @@
+<header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+  <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- Brand Logo -->
+    <a routerLink="/" class="flex items-center gap-2.5 font-bold text-slate-900">
+      <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-green-600 text-white text-sm font-extrabold shadow-sm">
+        NH
+      </span>
+      <span class="text-lg tracking-tight">{{ business.shortName }}</span>
+    </a>
+
+    <!-- Desktop Links -->
+    <div class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+      <a routerLink="/" routerLinkActive="text-slate-900 font-semibold" [routerLinkActiveOptions]="{ exact: true }" class="hover:text-slate-900 transition">Home</a>
+      <a routerLink="/cyber-services" routerLinkActive="text-blue-600 font-semibold" class="hover:text-blue-600 transition">Cyber Services</a>
+      <a routerLink="/poultry-shop" routerLinkActive="text-green-600 font-semibold" class="hover:text-green-600 transition">Poultry Shop</a>
+      <a routerLink="/about" routerLinkActive="text-slate-900 font-semibold" class="hover:text-slate-900 transition">About Us</a>
+      <a routerLink="/contact" routerLinkActive="text-slate-900 font-semibold" class="hover:text-slate-900 transition">Contact</a>
+    </div>
+
+    <!-- Right Actions: Account/Admin + Cart + Mobile Menu -->
+    <div class="flex items-center gap-3">
+      @if (isAdmin()) {
+        <a routerLink="/admin" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 transition">
+          <svg lucideUser class="w-3.5 h-3.5"></svg> Admin
+        </a>
+      } @else {
+        <a routerLink="/login" class="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">
+          <svg lucideUser class="w-3.5 h-3.5"></svg> {{ isLoggedIn() ? 'Account' : 'Sign In' }}
+        </a>
+      }
+
+      <a routerLink="/poultry-shop" class="relative p-2 rounded-lg text-slate-700 hover:bg-slate-100 transition" aria-label="Shopping Cart">
+        <svg lucideShoppingCart class="w-5 h-5"></svg>
+        <span class="absolute -top-0.5 -right-0.5 bg-green-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+          {{ cartCount() }}
+        </span>
+      </a>
+
+      <button (click)="toggleMobileMenu()" class="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100" aria-label="Toggle menu">
+        @if (mobileMenuOpen()) {
+          <svg lucideX class="w-6 h-6"></svg>
+        } @else {
+          <svg lucideMenu class="w-6 h-6"></svg>
+        }
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Dropdown Menu -->
+  @if (mobileMenuOpen()) {
+    <div class="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-sm font-medium">
+      <a routerLink="/" (click)="closeMobileMenu()" class="block py-2 text-slate-700 hover:text-slate-900">Home</a>
+      <a routerLink="/cyber-services" (click)="closeMobileMenu()" class="block py-2 text-blue-600 font-semibold">Cyber Services</a>
+      <a routerLink="/poultry-shop" (click)="closeMobileMenu()" class="block py-2 text-green-600 font-semibold">Poultry Shop</a>
+      <a routerLink="/about" (click)="closeMobileMenu()" class="block py-2 text-slate-700 hover:text-slate-900">About Us</a>
+      <a routerLink="/contact" (click)="closeMobileMenu()" class="block py-2 text-slate-700 hover:text-slate-900">Contact</a>
+      <a [routerLink]="isAdmin() ? '/admin' : '/login'" (click)="closeMobileMenu()" class="block py-2 text-slate-900 font-semibold">
+        {{ isAdmin() ? 'Admin Dashboard' : 'Sign In' }}
+      </a>
+    </div>
+  }
+</header>
