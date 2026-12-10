@@ -24,7 +24,7 @@ export interface BusinessConfig {
 export const BUSINESS_CONFIG: BusinessConfig = {
   brandName: 'Nexus Digital & Poultry Hub',
   shortName: 'Nexus Hub',
-  tagline: 'KIFARANGA: Your Trusted Partner in Digital Services and Quality Poultry Products.',
+  tagline: 'KIFARANGA: CYBER: Your Trusted Partner in Digital Services and Quality Poultry Products.',
   subtitle: 'Bringing convenience, technology and farm-fresh products closer to you.',
   phoneDisplay: '+254 718871245',
   phoneRaw: '254718871245',
