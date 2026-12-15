@@ -74,6 +74,8 @@ export class Admin implements OnInit {
   ngOnInit() {
     void this.cyberService.loadRequestsFromSupabase();
     void this.orderService.loadOrdersFromSupabase();
+    void this.poultryService.loadProductsFromSupabase();
+    void this.cyberService.loadServicesFromSupabase();
   }
 
   readonly totalSales = computed(() =>
@@ -136,10 +138,10 @@ export class Admin implements OnInit {
   addProduct() {
     if (this.newProductForm.invalid) return;
     const val = this.newProductForm.getRawValue();
-    this.poultryService.products.update((list) => [
-      { id: 'prod-' + Date.now(), ...val, available: val.stock > 0 },
-      ...list,
-    ]);
+    void this.poultryService.addProductToSupabase({
+      ...val,
+      available: val.stock > 0,
+    });
     this.newProductForm.reset({
       category: 'Fresh Eggs',
       price: 450,
@@ -150,25 +152,21 @@ export class Admin implements OnInit {
   }
 
   toggleProductAvailability(id: string) {
-    this.poultryService.products.update((list) =>
-      list.map((p) => (p.id === id ? { ...p, available: !p.available } : p))
-    );
+    const current = this.products().find((p) => p.id === id);
+    if (!current) return;
+    void this.poultryService.updateProductInSupabase(id, { available: !current.available });
   }
 
   updateProductPrice(id: string, newPrice: string) {
     const price = Number(newPrice);
     if (Number.isNaN(price) || price < 0) return;
-    this.poultryService.products.update((list) =>
-      list.map((p) => (p.id === id ? { ...p, price } : p))
-    );
+    void this.poultryService.updateProductInSupabase(id, { price });
   }
 
   updateProductStock(id: string, newStock: string) {
     const stock = Number(newStock);
     if (Number.isNaN(stock) || stock < 0) return;
-    this.poultryService.products.update((list) =>
-      list.map((p) => (p.id === id ? { ...p, stock, available: stock > 0 } : p))
-    );
+    void this.poultryService.updateProductInSupabase(id, { stock, available: stock > 0 });
   }
 
   updateOrderStatus(orderRef: string, status: string) {
@@ -193,20 +191,15 @@ export class Admin implements OnInit {
   addCyberService() {
     if (this.newCyberForm.invalid) return;
     const val = this.newCyberForm.getRawValue();
-    this.cyberService.services.update((list) => [
-      { id: 'cyb-' + Date.now(), ...val, priceAmount: null },
-      ...list,
-    ]);
+    void this.cyberService.addServiceToSupabase({ ...val, priceAmount: null });
     this.newCyberForm.reset({ priceLabel: 'From KSh 200', categoryTag: 'General' });
   }
 
   updateCyberPrice(id: string, priceLabel: string) {
-    this.cyberService.services.update((list) =>
-      list.map((s) => (s.id === id ? { ...s, priceLabel } : s))
-    );
+    void this.cyberService.updateServicePriceInSupabase(id, priceLabel);
   }
 
- updateCyberRequestStatus(ref: string, status: string) {
+  updateCyberRequestStatus(ref: string, status: string) {
     const nextStatus = status as CyberRequestStatus;
     this.cyberService.requests.update((list) =>
       list.map((r) =>

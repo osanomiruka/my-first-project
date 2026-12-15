@@ -28,106 +28,69 @@ export interface CyberServiceRequest {
 export class CyberService {
   private supabase = inject(SupabaseService);
 
-  readonly services = signal<CyberServiceItem[]>([
-    {
-      id: 'printing',
-      name: 'Printing and Photocopying',
-      description: 'Fast black-and-white or full-color printing and high-speed photocopying.',
-      priceLabel: 'From KSh 10 / page',
-      priceAmount: 10,
-      categoryTag: 'Documents',
-    },
-    {
-      id: 'typing',
-      name: 'Document Typing and Formatting',
-      description: 'Clean typing, editing, and professional formatting for letters, reports, and projects.',
-      priceLabel: 'From KSh 50 / page',
-      priceAmount: 50,
-      categoryTag: 'Documents',
-    },
-    {
-      id: 'scanning',
-      name: 'Scanning and Document Conversion',
-      description: 'High-resolution scanning and PDF/Word conversion sent straight to your email or WhatsApp.',
-      priceLabel: 'KSh 20 / page',
-      priceAmount: 20,
-      categoryTag: 'Documents',
-    },
-    {
-      id: 'cv-prep',
-      name: 'CV and Application Letter Preparation',
-      description: 'Modern, employer-ready CVs and tailored cover letters that stand out.',
-      priceLabel: 'From KSh 300',
-      priceAmount: 300,
-      categoryTag: 'Career',
-    },
-    {
-      id: 'job-apps',
-      name: 'Online Job Applications',
-      description: 'Guided account creation, profile updates, and online job portal submissions.',
-      priceLabel: 'From KSh 200',
-      priceAmount: 200,
-      categoryTag: 'Career',
-    },
-    {
-      id: 'kra',
-      name: 'KRA-Related Services',
-      description: 'KRA PIN registration, nil returns, employment returns, and tax compliance certificates.',
-      priceLabel: 'From KSh 200',
-      priceAmount: 200,
-      categoryTag: 'Government',
-    },
-    {
-      id: 'ecitizen',
-      name: 'eCitizen Assistance',
-      description: 'Good conduct, driving license renewal, birth certificates, and NTSA TIMS services.',
-      priceLabel: 'From KSh 250',
-      priceAmount: 250,
-      categoryTag: 'Government',
-    },
-    {
-      id: 'helb',
-      name: 'HELB Application Assistance',
-      description: 'First-time and subsequent student loan applications, guarantor forms, and portal support.',
-      priceLabel: 'From KSh 250',
-      priceAmount: 250,
-      categoryTag: 'Education',
-    },
-    {
-      id: 'passport',
-      name: 'Passport Application Assistance',
-      description: 'Online e-Passport form filling, document checklist review, and appointment booking.',
-      priceLabel: 'From KSh 350',
-      priceAmount: 350,
-      categoryTag: 'Government',
-    },
-    {
-      id: 'lamination',
-      name: 'Lamination and Binding',
-      description: 'Protective ID/certificate lamination and neat spiral binding for booklets and reports.',
-      priceLabel: 'From KSh 50',
-      priceAmount: 50,
-      categoryTag: 'Finishing',
-    },
-    {
-      id: 'internet',
-      name: 'Internet and Computer Services',
-      description: 'High-speed browsing, email setup, software help, and quiet workstation access.',
-      priceLabel: 'KSh 2 / minute',
-      priceAmount: 2,
-      categoryTag: 'Access',
-    },
-    {
-      id: 'other',
-      name: 'Other Online Services',
-      description: 'KUCCPS, SHA/NHIF, NSSF, TSC, and custom online registrations or research.',
-      priceLabel: 'Quote on request',
-      priceAmount: null,
-      categoryTag: 'Custom',
-    },
-  ]);
-
+  readonly services = signal<CyberServiceItem[]>([]);
   readonly requests = signal<CyberServiceRequest[]>([]);
+
+  constructor() {
+    void this.loadServicesFromSupabase();
+  }
+
+  async loadServicesFromSupabase() {
+    const { data, error } = await this.supabase.client
+      .from('cyber_services')
+      .select('*')
+      .eq('is_active', true);
+
+    if (error || !data) {
+      console.error('Supabase cyber services load error:', error?.message);
+      return;
+    }
+
+    this.services.set(
+      data.map((row: any) => ({
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        priceLabel: row.price_label,
+        priceAmount: row.price_amount !== null ? Number(row.price_amount) : null,
+        categoryTag: row.category_tag,
+      }))
+    );
+  }
+
+  async addServiceToSupabase(service: Omit<CyberServiceItem, 'id'>) {
+    const newId = crypto.randomUUID();
+    this.services.update((list) => [{ id: newId, ...service }, ...list]);
+
+    const { error } = await this.supabase.client.from('cyber_services').insert({
+      id: newId,
+      name: service.name,
+      description: service.description,
+      price_label: service.priceLabel,
+      price_amount: service.priceAmount,
+      category_tag: service.categoryTag,
+      is_active: true,
+    });
+
+    if (error) {
+      console.error('Supabase cyber service insert error:', error.message);
+    }
+  }
+
+  async updateServicePriceInSupabase(id: string, priceLabel: string) {
+    this.services.update((list) =>
+      list.map((s) => (s.id === id ? { ...s, priceLabel } : s))
+    );
+
+    const { error } = await this.supabase.client
+      .from('cyber_services')
+      .update({ price_label: priceLabel })
+      .eq('id', id);
+
+    if (error) {
+      console.error('Supabase cyber service update error:', error.message);
+    }
+  }
 
   submitRequest(data: Omit<CyberServiceRequest, 'referenceNumber' | 'status' | 'createdAt'>): CyberServiceRequest {
     const randomNum = Math.floor(1000 + Math.random() * 9000);

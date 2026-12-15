@@ -36,7 +36,7 @@ export class CyberServices {
     fullName: ['', [Validators.required, Validators.minLength(2)]],
     phone: ['', [Validators.required, Validators.minLength(9)]],
     email: ['', [Validators.email]],
-    serviceRequired: [this.services()[0].name, Validators.required],
+    serviceRequired: [this.services()[0]?.name ?? 'Printing and Photocopying', Validators.required],
     instructions: [''],
   });
 
@@ -68,7 +68,9 @@ export class CyberServices {
     });
 
     this.confirmedRequest.set(created);
-    this.requestForm.reset({ serviceRequired: this.services()[0].name });
+    this.requestForm.reset({
+      serviceRequired: this.services()[0]?.name ?? 'Printing and Photocopying',
+    });
     this.selectedFileName.set(null);
   }
 
