@@ -123,6 +123,16 @@ export class CyberService {
     if (error) {
       console.error('Supabase cyber request insert error:', error.message);
     }
+    await this.supabase.client.functions.invoke('send-confirmation-email', {
+      body: {
+        type: 'cyber',
+        reference: req.referenceNumber,
+        customerName: req.fullName,
+        customerEmail: req.email || null,
+        phone: req.phone,
+        summary: `${req.serviceRequired}${req.instructions ? ' — ' + req.instructions : ''}`,
+      },
+    });
   }
 
   async loadRequestsFromSupabase() {

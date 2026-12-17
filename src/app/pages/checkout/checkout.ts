@@ -43,6 +43,7 @@ export class Checkout {
   readonly checkoutForm = this.fb.nonNullable.group({
     customerName: ['', [Validators.required, Validators.minLength(2)]],
     phone: ['', [Validators.required, Validators.minLength(9)]],
+    customerEmail: ['', [Validators.email]],
     deliveryLocation: ['', [Validators.required, Validators.minLength(3)]],
     deliveryInstructions: [''],
     paymentMethod: ['mpesa' as PaymentMethod, Validators.required],
@@ -60,6 +61,7 @@ export class Checkout {
     const order = this.orderService.placeOrder({
       customerName: val.customerName,
       phone: val.phone,
+      customerEmail: val.customerEmail,
       deliveryLocation: val.deliveryLocation,
       deliveryInstructions: val.deliveryInstructions,
       items: [...this.cart()],

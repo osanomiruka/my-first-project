@@ -23,6 +23,7 @@ export interface PoultryOrder {
   orderRef: string;
   customerName: string;
   phone: string;
+  customerEmail?: string;
   deliveryLocation: string;
   deliveryInstructions: string;
   items: CartItem[];
@@ -50,6 +51,7 @@ export class OrderService {
   placeOrder(data: {
     customerName: string;
     phone: string;
+    customerEmail?: string;
     deliveryLocation: string;
     deliveryInstructions: string;
     items: CartItem[];
@@ -112,6 +114,22 @@ export class OrderService {
       payment_method: order.paymentMethod,
       payment_status: order.paymentStatus,
       amount: order.totalAmount,
+    });
+
+    const summary = order.items
+      .map((i) => `${i.product.name} x${i.quantity}`)
+      .join(', ') + ` — Delivery to: ${order.deliveryLocation}`;
+
+    await this.supabase.client.functions.invoke('send-confirmation-email', {
+      body: {
+        type: 'poultry',
+        reference: order.orderRef,
+        customerName: order.customerName,
+        customerEmail: order.customerEmail || null,
+        phone: order.phone,
+        summary,
+        totalAmount: order.totalAmount,
+      },
     });
   }
 
