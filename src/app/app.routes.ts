@@ -10,13 +10,13 @@ import { Login } from './pages/login/login';
 import { PoultryShop } from './pages/poultry-shop/poultry-shop';
 
 export const routes: Routes = [
-  { path: '', component: Home, title: 'Home | Nexus Digital & Poultry Hub' },
-  { path: 'cyber-services', component: CyberServices, title: 'Cyber Services | Nexus Hub' },
-  { path: 'poultry-shop', component: PoultryShop, title: 'Poultry Shop | Nexus Hub' },
-  { path: 'checkout', component: Checkout, title: 'Checkout | Nexus Hub' },
-  { path: 'about', component: About, title: 'About Us | Nexus Hub' },
-  { path: 'contact', component: Contact, title: 'Contact Us | Nexus Hub' },
-  { path: 'login', component: Login, title: 'Sign In | Nexus Hub' },
-  { path: 'admin', component: Admin, canActivate: [adminGuard], title: 'Admin Dashboard | Nexus Hub' },
+  { path: '', component: Home, title: 'Home | BytLab Digital & Poultry Hub' },
+  { path: 'cyber-services', component: CyberServices, title: 'Cyber Services | BytLab Hub' },
+  { path: 'poultry-shop', component: PoultryShop, title: 'Poultry Shop | BytLab Hub' },
+  { path: 'checkout', component: Checkout, title: 'Checkout | BytLab Hub' },
+  { path: 'about', component: About, title: 'About Us | BytLab Hub' },
+  { path: 'contact', component: Contact, title: 'Contact Us | BytLab Hub' },
+  { path: 'login', component: Login, title: 'Sign In | BytLab Hub' },
+  { path: 'admin', component: Admin, canActivate: [adminGuard], title: 'Admin Dashboard | BytLab Hub' },
   { path: '**', redirectTo: '' },
 ];
