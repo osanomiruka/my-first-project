@@ -77,8 +77,8 @@
             @for (o of filteredOrders(); track o.orderRef) {
               <div class="rounded-xl bg-slate-50 p-3 flex items-center justify-between text-sm">
                 <div>
-                  <p class="font-bold text-slate-900">{{ o.orderRef }} &bull; {{ o.customerName }}</p>
-                  <p class="text-xs text-slate-500">{{ o.deliveryLocation }} &bull; {{ o.orderStatus }}</p>
+                  <p class="font-bold text-slate-900">{{ o.orderRef }} • {{ o.customerName }}</p>
+                  <p class="text-xs text-slate-500">{{ o.deliveryLocation }} • {{ o.orderStatus }}</p>
                 </div>
                 <span class="font-bold text-green-700">KSh {{ o.totalAmount }}</span>
               </div>
@@ -96,7 +96,7 @@
             @for (r of filteredRequests(); track r.referenceNumber) {
               <div class="rounded-xl bg-slate-50 p-3 flex items-center justify-between text-sm">
                 <div>
-                  <p class="font-bold text-slate-900">{{ r.referenceNumber }} &bull; {{ r.fullName }}</p>
+                  <p class="font-bold text-slate-900">{{ r.referenceNumber }} • {{ r.fullName }}</p>
                   <p class="text-xs text-slate-500">{{ r.serviceRequired }}</p>
                 </div>
                 <span class="rounded-full bg-blue-100 text-blue-800 px-2.5 py-0.5 text-xs font-semibold">{{ r.status }}</span>
@@ -110,7 +110,6 @@
 
   <!-- TAB 2: POULTRY MANAGEMENT -->
   @if (activeTab() === 'poultry') {
-    <!-- Payment Options Config -->
     <div class="rounded-2xl bg-white border border-slate-200 p-6">
       <h2 class="font-bold text-lg text-slate-900 mb-3">Payment Options Configuration</h2>
       <div class="flex flex-wrap gap-4 text-sm">
@@ -129,7 +128,6 @@
       </div>
     </div>
 
-    <!-- Orders Table -->
     <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
       <h2 class="font-bold text-lg text-slate-900">Customer Poultry Orders</h2>
       @if (filteredOrders().length === 0) {
@@ -140,7 +138,7 @@
             <div class="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4">
               <div class="space-y-1 text-sm">
                 <p class="font-bold text-slate-900">{{ o.orderRef }} — {{ o.customerName }} ({{ o.phone }})</p>
-                <p class="text-xs text-slate-600">Location: {{ o.deliveryLocation }} &bull; Total: <strong>KSh {{ o.totalAmount }}</strong> &bull; Payment: <strong>{{ o.paymentStatus }}</strong></p>
+                <p class="text-xs text-slate-600">Location: {{ o.deliveryLocation }} • Total: <strong>KSh {{ o.totalAmount }}</strong> • Payment: <strong>{{ o.paymentStatus }}</strong></p>
               </div>
               <div class="flex flex-wrap items-center gap-2">
                 <select [value]="o.orderStatus" (change)="updateOrderStatus(o.orderRef, $any($event.target).value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium">
@@ -161,10 +159,18 @@
       }
     </div>
 
-    <!-- Add Product Form & Product List -->
+    <!-- Add / Edit Product Form & Product List -->
     <div class="grid gap-6 lg:grid-cols-3">
-      <form [formGroup]="newProductForm" (ngSubmit)="addProduct()" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3 h-fit">
-        <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><svg lucidePlus class="w-4 h-4 text-green-600"></svg> Add Poultry Product</h3>
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3 h-fit">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 flex items-center gap-1.5">
+            <svg lucidePlus class="w-4 h-4 text-green-600"></svg>
+            {{ editingProductId() ? 'Edit Poultry Product' : 'Add Poultry Product' }}
+          </h3>
+          @if (editingProductId()) {
+            <button type="button" (click)="cancelEditProduct()" class="text-xs text-slate-500 hover:underline cursor-pointer">Cancel</button>
+          }
+        </div>
         <input formControlName="name" type="text" placeholder="Product Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <select formControlName="category" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">
           <option value="Chicks">Chicks</option>
@@ -178,22 +184,30 @@
         <input formControlName="unit" type="text" placeholder="Unit (e.g. per tray)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input formControlName="image" type="text" placeholder="Image URL" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <textarea formControlName="description" rows="2" placeholder="Description" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
-        <button type="submit" class="w-full rounded-xl bg-green-600 py-2.5 text-sm font-semibold text-white hover:bg-green-700 cursor-pointer">Add Product</button>
+        <button type="submit" class="w-full rounded-xl bg-green-600 py-2.5 text-sm font-semibold text-white hover:bg-green-700 cursor-pointer">
+          {{ editingProductId() ? 'Save Changes' : 'Add Product' }}
+        </button>
       </form>
 
       <div class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
-        <h3 class="font-bold text-slate-900">Manage Inventory</h3>
+        <h3 class="font-bold text-slate-900">Manage Poultry Shop Items ({{ products().length }})</h3>
         @for (p of products(); track p.id) {
           <div class="rounded-xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
             <div>
               <p class="font-bold text-sm text-slate-900">{{ p.name }}</p>
-              <p class="text-xs text-slate-500">{{ p.category }}</p>
+              <p class="text-xs text-slate-500">{{ p.category }} • {{ p.unit }}</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-xs">
               <label>KSh <input type="number" [value]="p.price" (change)="updateProductPrice(p.id, $any($event.target).value)" class="w-20 rounded border border-slate-300 px-2 py-1" /></label>
               <label>Stock <input type="number" [value]="p.stock" (change)="updateProductStock(p.id, $any($event.target).value)" class="w-16 rounded border border-slate-300 px-2 py-1" /></label>
-              <button type="button" (click)="toggleProductAvailability(p.id)" [class]="p.available ? 'rounded-lg bg-green-100 text-green-800 px-3 py-1 font-semibold cursor-pointer' : 'rounded-lg bg-red-100 text-red-700 px-3 py-1 font-semibold cursor-pointer'">
+              <button type="button" (click)="toggleProductAvailability(p.id)" [class]="p.available ? 'rounded-lg bg-green-100 text-green-800 px-2.5 py-1 font-semibold cursor-pointer' : 'rounded-lg bg-red-100 text-red-700 px-2.5 py-1 font-semibold cursor-pointer'">
                 {{ p.available ? 'Available' : 'Unavailable' }}
+              </button>
+              <button type="button" (click)="startEditProduct(p)" class="rounded-lg border border-slate-300 p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer" title="Edit item">
+                <svg lucidePencil class="w-3.5 h-3.5"></svg>
+              </button>
+              <button type="button" (click)="deleteProduct(p)" class="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100 cursor-pointer" title="Delete item">
+                <svg lucideTrash2 class="w-3.5 h-3.5"></svg>
               </button>
             </div>
           </div>
@@ -216,7 +230,7 @@
                 <p class="font-bold text-slate-900">{{ r.referenceNumber }} — {{ r.fullName }} ({{ r.phone }})</p>
                 <p class="text-xs text-slate-600">
                   Service: <strong>{{ r.serviceRequired }}</strong>
-                  @if (r.attachmentName) { &bull; File: <strong>{{ r.attachmentName }}</strong> }
+                  @if (r.attachmentName) { • File: <strong>{{ r.attachmentName }}</strong> }
                 </p>
                 @if (r.instructions) { <p class="text-xs text-slate-500 italic">"{{ r.instructions }}"</p> }
               </div>
@@ -237,24 +251,42 @@
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
-      <form [formGroup]="newCyberForm" (ngSubmit)="addCyberService()" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3 h-fit">
-        <h3 class="font-bold text-slate-900 flex items-center gap-1.5"><svg lucidePlus class="w-4 h-4 text-blue-600"></svg> Add Cyber Service</h3>
+      <form [formGroup]="cyberForm" (ngSubmit)="saveCyberService()" class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3 h-fit">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-900 flex items-center gap-1.5">
+            <svg lucidePlus class="w-4 h-4 text-blue-600"></svg>
+            {{ editingCyberId() ? 'Edit Cyber Service' : 'Add Cyber Service' }}
+          </h3>
+          @if (editingCyberId()) {
+            <button type="button" (click)="cancelEditCyber()" class="text-xs text-slate-500 hover:underline cursor-pointer">Cancel</button>
+          }
+        </div>
         <input formControlName="name" type="text" placeholder="Service Name" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input formControlName="priceLabel" type="text" placeholder="Price Label (e.g. From KSh 200)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <input formControlName="categoryTag" type="text" placeholder="Tag (e.g. Government)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm" />
         <textarea formControlName="description" rows="2" placeholder="Description" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
-        <button type="submit" class="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer">Add Service</button>
+        <button type="submit" class="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 cursor-pointer">
+          {{ editingCyberId() ? 'Save Changes' : 'Add Service' }}
+        </button>
       </form>
 
       <div class="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
-        <h3 class="font-bold text-slate-900">Edit Cyber Service Prices</h3>
+        <h3 class="font-bold text-slate-900">Manage Cyber Services ({{ cyberServices().length }})</h3>
         @for (s of cyberServices(); track s.id) {
           <div class="rounded-xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3 text-sm">
             <div>
               <p class="font-bold text-slate-900">{{ s.name }}</p>
               <p class="text-xs text-slate-500">{{ s.categoryTag }}</p>
             </div>
-            <input type="text" [value]="s.priceLabel" (change)="updateCyberPrice(s.id, $any($event.target).value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs w-44" />
+            <div class="flex items-center gap-2">
+              <input type="text" [value]="s.priceLabel" (change)="updateCyberPrice(s.id, $any($event.target).value)" class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs w-40" />
+              <button type="button" (click)="startEditCyber(s)" class="rounded-lg border border-slate-300 p-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer" title="Edit service">
+                <svg lucidePencil class="w-3.5 h-3.5"></svg>
+              </button>
+              <button type="button" (click)="deleteCyberService(s)" class="rounded-lg border border-red-200 bg-red-50 p-1.5 text-red-600 hover:bg-red-100 cursor-pointer" title="Delete service">
+                <svg lucideTrash2 class="w-3.5 h-3.5"></svg>
+              </button>
+            </div>
           </div>
         }
       </div>
