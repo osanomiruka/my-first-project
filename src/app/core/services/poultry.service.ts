@@ -89,19 +89,38 @@ export class PoultryService {
 
   async updateProductInSupabase(
     id: string,
-    updates: Partial<Pick<PoultryProduct, 'price' | 'stock' | 'available'>>
+    updates: Partial<Omit<PoultryProduct, 'id'>>
   ) {
     this.products.update((list) =>
       list.map((p) => (p.id === id ? { ...p, ...updates } : p))
     );
 
+    const dbPayload: Record<string, unknown> = { ...updates };
+    if ('image' in updates) {
+      dbPayload['image_url'] = updates.image;
+      delete dbPayload['image'];
+    }
+
     const { error } = await this.supabase.client
       .from('products')
-      .update(updates)
+      .update(dbPayload)
       .eq('id', id);
 
     if (error) {
       console.error('Supabase product update error:', error.message);
+    }
+  }
+
+  async deleteProductFromSupabase(id: string) {
+    this.products.update((list) => list.filter((p) => p.id !== id));
+
+    const { error } = await this.supabase.client
+      .from('products')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Supabase product delete error:', error.message);
     }
   }
 

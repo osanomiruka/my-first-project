@@ -7,19 +7,29 @@ import {
   LucideLogOut,
   LucideMessageCircle,
   LucideMonitor,
+  LucidePencil,
   LucidePlus,
   LucideSearch,
   LucideShoppingBag,
+  LucideTrash2,
 } from '@lucide/angular';
 import { BUSINESS_CONFIG } from '../../core/config/business.config';
 import { AuthService } from '../../core/services/auth.service';
-import { CyberRequestStatus, CyberService } from '../../core/services/cyber.service';
+import {
+  CyberRequestStatus,
+  CyberService,
+  CyberServiceItem,
+} from '../../core/services/cyber.service';
 import {
   OrderService,
   OrderStatus,
   PaymentStatus,
 } from '../../core/services/order.service';
-import { PoultryCategory, PoultryService } from '../../core/services/poultry.service';
+import {
+  PoultryCategory,
+  PoultryProduct,
+  PoultryService,
+} from '../../core/services/poultry.service';
 
 @Component({
   selector: 'app-admin',
@@ -33,6 +43,8 @@ import { PoultryCategory, PoultryService } from '../../core/services/poultry.ser
     LucideCheckCircle,
     LucideMessageCircle,
     LucideSearch,
+    LucidePencil,
+    LucideTrash2,
   ],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
@@ -49,6 +61,8 @@ export class Admin implements OnInit {
   readonly activeTab = signal<'overview' | 'poultry' | 'cyber'>('overview');
   readonly searchQuery = signal('');
   readonly dateFilter = signal('');
+  readonly editingProductId = signal<string | null>(null);
+  readonly editingCyberId = signal<string | null>(null);
 
   readonly products = this.poultryService.products;
   readonly orders = this.orderService.orders;
@@ -118,7 +132,7 @@ export class Admin implements OnInit {
     });
   });
 
-  readonly newProductForm = this.fb.nonNullable.group({
+  readonly productForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
     category: ['Fresh Eggs' as Exclude<PoultryCategory, 'All'>, Validators.required],
     price: [450, [Validators.required, Validators.min(1)]],
@@ -128,27 +142,60 @@ export class Admin implements OnInit {
     image: ['https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=600&q=80'],
   });
 
-  readonly newCyberForm = this.fb.nonNullable.group({
+  readonly cyberForm = this.fb.nonNullable.group({
     name: ['', Validators.required],
     priceLabel: ['From KSh 200', Validators.required],
     categoryTag: ['General', Validators.required],
     description: ['', Validators.required],
   });
 
-  addProduct() {
-    if (this.newProductForm.invalid) return;
-    const val = this.newProductForm.getRawValue();
-    void this.poultryService.addProductToSupabase({
-      ...val,
-      available: val.stock > 0,
+  startEditProduct(p: PoultryProduct) {
+    this.editingProductId.set(p.id);
+    this.productForm.setValue({
+      name: p.name,
+      category: p.category,
+      price: p.price,
+      unit: p.unit,
+      stock: p.stock,
+      description: p.description,
+      image: p.image,
     });
-    this.newProductForm.reset({
+  }
+
+  cancelEditProduct() {
+    this.editingProductId.set(null);
+    this.productForm.reset({
       category: 'Fresh Eggs',
       price: 450,
       unit: 'per tray',
       stock: 20,
       image: 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?auto=format&fit=crop&w=600&q=80',
     });
+  }
+
+  saveProduct() {
+    if (this.productForm.invalid) return;
+    const val = this.productForm.getRawValue();
+    const editId = this.editingProductId();
+
+    if (editId) {
+      void this.poultryService.updateProductInSupabase(editId, {
+        ...val,
+        available: val.stock > 0,
+      });
+    } else {
+      void this.poultryService.addProductToSupabase({
+        ...val,
+        available: val.stock > 0,
+      });
+    }
+    this.cancelEditProduct();
+  }
+
+  deleteProduct(p: PoultryProduct) {
+    if (!confirm(`Delete "${p.name}" from the shop?`)) return;
+    void this.poultryService.deleteProductFromSupabase(p.id);
+    if (this.editingProductId() === p.id) this.cancelEditProduct();
   }
 
   toggleProductAvailability(id: string) {
@@ -188,15 +235,42 @@ export class Admin implements OnInit {
     this.orderService.paymentConfig.update((cfg) => ({ ...cfg, [key]: !cfg[key] }));
   }
 
-  addCyberService() {
-    if (this.newCyberForm.invalid) return;
-    const val = this.newCyberForm.getRawValue();
-    void this.cyberService.addServiceToSupabase({ ...val, priceAmount: null });
-    this.newCyberForm.reset({ priceLabel: 'From KSh 200', categoryTag: 'General' });
+  startEditCyber(s: CyberServiceItem) {
+    this.editingCyberId.set(s.id);
+    this.cyberForm.setValue({
+      name: s.name,
+      priceLabel: s.priceLabel,
+      categoryTag: s.categoryTag,
+      description: s.description,
+    });
+  }
+
+  cancelEditCyber() {
+    this.editingCyberId.set(null);
+    this.cyberForm.reset({ priceLabel: 'From KSh 200', categoryTag: 'General' });
+  }
+
+  saveCyberService() {
+    if (this.cyberForm.invalid) return;
+    const val = this.cyberForm.getRawValue();
+    const editId = this.editingCyberId();
+
+    if (editId) {
+      void this.cyberService.updateServiceInSupabase(editId, val);
+    } else {
+      void this.cyberService.addServiceToSupabase({ ...val, priceAmount: null });
+    }
+    this.cancelEditCyber();
+  }
+
+  deleteCyberService(s: CyberServiceItem) {
+    if (!confirm(`Delete "${s.name}" from Cyber Services?`)) return;
+    void this.cyberService.deleteServiceFromSupabase(s.id);
+    if (this.editingCyberId() === s.id) this.cancelEditCyber();
   }
 
   updateCyberPrice(id: string, priceLabel: string) {
-    void this.cyberService.updateServicePriceInSupabase(id, priceLabel);
+    void this.cyberService.updateServiceInSupabase(id, { priceLabel });
   }
 
   updateCyberRequestStatus(ref: string, status: string) {

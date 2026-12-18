@@ -77,18 +77,40 @@ export class CyberService {
     }
   }
 
-  async updateServicePriceInSupabase(id: string, priceLabel: string) {
+  async updateServiceInSupabase(
+    id: string,
+    updates: Partial<Pick<CyberServiceItem, 'name' | 'description' | 'priceLabel' | 'categoryTag'>>
+  ) {
     this.services.update((list) =>
-      list.map((s) => (s.id === id ? { ...s, priceLabel } : s))
+      list.map((s) => (s.id === id ? { ...s, ...updates } : s))
     );
+
+    const dbPayload: Record<string, unknown> = {};
+    if (updates.name !== undefined) dbPayload['name'] = updates.name;
+    if (updates.description !== undefined) dbPayload['description'] = updates.description;
+    if (updates.priceLabel !== undefined) dbPayload['price_label'] = updates.priceLabel;
+    if (updates.categoryTag !== undefined) dbPayload['category_tag'] = updates.categoryTag;
 
     const { error } = await this.supabase.client
       .from('cyber_services')
-      .update({ price_label: priceLabel })
+      .update(dbPayload)
       .eq('id', id);
 
     if (error) {
       console.error('Supabase cyber service update error:', error.message);
+    }
+  }
+
+  async deleteServiceFromSupabase(id: string) {
+    this.services.update((list) => list.filter((s) => s.id !== id));
+
+    const { error } = await this.supabase.client
+      .from('cyber_services')
+      .delete()
+      .eq('id', id);
+
+    if (error) {
+      console.error('Supabase cyber service delete error:', error.message);
     }
   }
 
@@ -123,6 +145,7 @@ export class CyberService {
     if (error) {
       console.error('Supabase cyber request insert error:', error.message);
     }
+
     await this.supabase.client.functions.invoke('send-confirmation-email', {
       body: {
         type: 'cyber',
